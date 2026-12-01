@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard: Case PIX</title>
+<style>
+  :root{
+    --roxo:#460073; --roxo2:#7500c0; --lilas:#e9d8f7; --fundo:#f6f1fb; --texto:#241833; --cinza:#6b6078;
+    --verde:#1f9d55; --verm:#d64545; --amar:#e0a800; --teal:#0f7d6b; --coral:#c4472a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#1b0830;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--texto)}
+  #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;background:var(--fundo);display:grid;grid-template-columns:250px 1fr;grid-template-rows:68px 1fr;overflow:hidden;border-radius:6px}
+  header{grid-column:1/3;background:linear-gradient(90deg,var(--roxo),var(--roxo2));color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 26px}
+  header h1{font-size:22px;font-weight:700}
+  header span{font-size:14px;opacity:.85}
+  aside{background:#fff;border-right:2px solid var(--lilas);padding:16px 14px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+  aside .lbl{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--cinza);font-weight:700;margin:4px 6px 0}
+  .menu{border:2px solid var(--lilas);background:#fff;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;font:inherit;font-size:15px;font-weight:600;color:var(--texto);cursor:pointer;text-align:left;transition:background .12s,transform .12s}
+  .menu:hover{background:var(--fundo);transform:translateX(2px)}
+  .menu .k{background:var(--lilas);color:var(--roxo);border-radius:8px;min-width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+  .menu[aria-pressed="true"]{background:var(--roxo2);border-color:var(--roxo2);color:#fff}
+  .menu[aria-pressed="true"] .k{background:rgba(255,255,255,.25);color:#fff}
+  .menu:focus-visible,.chip:focus-visible,.cel:focus-visible,.pill:focus-visible,.ck:focus-visible,.ia:focus-visible{outline:3px solid var(--amar);outline-offset:2px}
+  aside .dica{margin-top:auto;font-size:12px;color:var(--cinza);line-height:1.4;padding:0 6px}
+  main{padding:22px 28px;overflow:hidden;position:relative}
+  .painel{display:none;height:100%}
+  .painel.on{display:block}
+  .tit{font-size:26px;font-weight:800;color:var(--roxo);line-height:1.15}
+  .tit small{display:block;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--roxo2);margin-bottom:4px}
+  .col{display:grid;gap:16px;margin-top:16px}
+  .c2{grid-template-columns:1fr 1fr}
+  .box{background:#fff;border:2px solid var(--lilas);border-radius:14px;padding:16px 18px}
+  .rot{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--roxo2);margin-bottom:8px}
+  ul.l{list-style:none;display:grid;gap:8px}
+  ul.l li{font-size:16px;line-height:1.35;display:flex;gap:10px}
+  ul.l li b.n{background:var(--roxo2);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none;margin-top:1px}
+  .porque{background:#eef9f2;border-radius:12px;padding:12px 16px;font-size:15px;line-height:1.4;border-left:5px solid var(--verde)}
+  .porque b{color:var(--verde)}
+  .alerta{background:#fff7e0;border-left:5px solid var(--amar);border-radius:10px;padding:11px 15px;font-size:15px;line-height:1.4}
+
+  .barra{display:flex;height:56px;border-radius:12px;overflow:hidden;font-weight:800;color:#fff;font-size:18px;margin-top:16px}
+  .barra div{display:flex;align-items:center;justify-content:center}
+  .b1{width:60%;background:var(--verde)}.b2{width:30%;background:var(--verm)}.b3{width:10%;background:var(--amar);color:#3a2c00}
+  .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  .cards3 button{font:inherit;text-align:left;background:#fff;border:2px solid var(--lilas);border-radius:14px;padding:14px 16px;cursor:pointer;transition:transform .12s}
+  .cards3 button:hover{transform:translateY(-2px)}
+  .cards3 button[aria-pressed="true"]{border-width:3px}
+  .cards3 b{display:block;font-size:19px;margin-bottom:4px}
+  .cards3 span{font-size:14px;color:var(--cinza)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font:inherit;font-size:14px;font-weight:700;background:var(--lilas);color:var(--roxo);border:2px solid transparent;border-radius:20px;padding:6px 13px;cursor:pointer}
+  .chip:hover{background:#dcc3f0}
+  .chip[aria-pressed="true"]{background:var(--roxo2);color:#fff}
+  .detalhe{margin-top:10px;background:var(--fundo);border-radius:10px;padding:11px 14px;font-size:15px;line-height:1.4;min-height:62px}
+  .detalhe b{color:var(--roxo)}
+
+  .matriz{display:grid;grid-template-columns:90px 1fr 1fr;grid-template-rows:30px 1fr 1fr;gap:8px;height:300px}
+  .matriz .h{font-size:13px;font-weight:800;color:var(--cinza);display:flex;align-items:center;justify-content:center;text-align:center}
+  .cel{font:inherit;text-align:left;border:3px solid transparent;border-radius:12px;padding:10px 12px;cursor:pointer;color:#fff;transition:transform .12s}
+  .cel:hover{transform:scale(1.02)}
+  .cel b{display:block;font-size:16px;margin-bottom:3px}
+  .cel span{font-size:13px;opacity:.95}
+  .cel[aria-pressed="true"]{border-color:#241833}
+  .a1{background:#b3341f}.a2{background:#d9822b}.a3{background:#1f9d55}.a4{background:#5f6f86}
+
+  .ias{display:grid;gap:8px}
+  .ia{font:inherit;text-align:left;background:#fff;border:2px solid var(--lilas);border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+  .ia[aria-pressed="true"]{background:var(--roxo2);color:#fff;border-color:var(--roxo2)}
+  .cadeia{display:flex;align-items:stretch;gap:0;margin-top:14px}
+  .cadeia div{flex:1;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.35;color:#fff;position:relative}
+  .cadeia div b{display:block;font-size:16px;margin-bottom:3px}
+  .cadeia div+div{margin-left:26px}
+  .cadeia div+div::before{content:"→";position:absolute;left:-23px;top:50%;transform:translateY(-50%);color:var(--roxo2);font-weight:800;font-size:20px}
+  .s1{background:#5f6f86}.s2{background:var(--roxo2)}.s3{background:var(--verde)}
+
+  .nao{display:flex;align-items:center;gap:18px;background:#fdecec;border:3px solid var(--verm);border-radius:16px;padding:14px 20px;margin-top:16px}
+  .nao strong{font-size:46px;color:var(--verm);font-weight:900}
+  .nao span{font-size:18px;line-height:1.35}
+
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .pill{font:inherit;font-size:14px;font-weight:800;border:2px solid;border-radius:12px;padding:7px 11px;cursor:pointer;background:#fff;display:flex;align-items:center;gap:6px}
+  .pill i{font-style:normal;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+  .pill.prep{border-color:var(--roxo2);color:#3b0a63}.pill.prep i{background:var(--roxo2)}
+  .pill.inv{border-color:var(--teal);color:#06463c}.pill.inv i{background:var(--teal)}
+  .pill.dec{border-color:var(--coral);color:#6e2210}.pill.dec i{background:var(--coral)}
+  .pill[aria-pressed="true"]{color:#fff}
+  .pill.prep[aria-pressed="true"]{background:var(--roxo2)}.pill.inv[aria-pressed="true"]{background:var(--teal)}.pill.dec[aria-pressed="true"]{background:var(--coral)}
+  .pill[aria-pressed="true"] i{background:rgba(255,255,255,.3)}
+  .flx{margin-top:14px;display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+  .flx ul{padding-left:20px;font-size:15px;line-height:1.4}
+
+  .veredito{border-radius:14px;padding:12px 18px;color:#fff;margin-top:14px;display:flex;align-items:center;gap:16px;transition:background .2s}
+  .veredito strong{font-size:32px;font-weight:900;white-space:nowrap}
+  .veredito span{font-size:15px;line-height:1.35}
+  .ckgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .ck{font:inherit;text-align:left;background:#fff;border:2px solid var(--lilas);border-radius:10px;padding:9px 12px;font-size:14px;cursor:pointer;display:flex;gap:10px;align-items:center;line-height:1.3}
+  .ck .bx{width:22px;height:22px;border-radius:6px;border:2px solid var(--roxo2);flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff}
+  .ck[aria-pressed="true"]{background:#eef9f2;border-color:var(--verde)}
+  .ck[aria-pressed="true"] .bx{background:var(--verde);border-color:var(--verde)}
+  .ck .crit{font-size:10px;font-weight:800;background:var(--verm);color:#fff;border-radius:6px;padding:1px 6px;margin-left:auto;flex:none}
+  .progress{height:10px;background:var(--lilas);border-radius:6px;overflow:hidden;margin-top:12px}
+  .progress div{height:100%;background:var(--roxo2);width:0;transition:width .2s}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <h1>Case PIX · Dashboard de triagem</h1>
+    <span>Clique nos botões ou use ← → e as teclas 1 a 7</span>
+  </header>
+
+  <aside>
+    <div class="lbl">Navegação</div>
+    <button class="menu" data-p="cenario" aria-pressed="true"><span class="k">1</span>Cenário</button>
+    <button class="menu" data-p="p1" aria-pressed="false"><span class="k">2</span>Pergunta 1: testes</button>
+    <button class="menu" data-p="p2" aria-pressed="false"><span class="k">3</span>Pergunta 2: priorizar</button>
+    <button class="menu" data-p="p3" aria-pressed="false"><span class="k">4</span>Pergunta 3: IA apoia</button>
+    <button class="menu" data-p="p4" aria-pressed="false"><span class="k">5</span>Pergunta 4: IA decide?</button>
+    <button class="menu" data-p="fluxo" aria-pressed="false"><span class="k">6</span>Fluxo das etapas</button>
+    <button class="menu" data-p="go" aria-pressed="false"><span class="k">7</span>Go / No-Go</button>
+    <div class="dica">Organizar por risco, provar com evidência. A IA acelera, pessoas decidem.</div>
+  </aside>
+
+  <main>
+    <!-- CENÁRIO -->
+    <section class="painel on" id="cenario">
+      <div class="tit"><small>Ponto de partida</small>300 testes automatizados após a atualização</div>
+      <div class="barra"><div class="b1">180 passaram</div><div class="b2">90 falharam</div><div class="b3">30</div></div>
+      <div class="cards3" id="cards-cen">
+        <button data-i="0" aria-pressed="false" style="border-color:var(--verde)"><b style="color:var(--verde)">180 verdes</b><span>Clique para ver</span></button>
+        <button data-i="1" aria-pressed="false" style="border-color:var(--verm)"><b style="color:var(--verm)">90 falhas</b><span>Clique para ver</span></button>
+        <button data-i="2" aria-pressed="false" style="border-color:var(--amar)"><b style="color:#a37a00">30 não executados</b><span>Clique para ver</span></button>
+      </div>
+      <div class="detalhe" id="det-cen" style="min-height:84px;font-size:16px">Selecione um bloco para entender o que ele significa.</div>
+      <div class="alerta" style="margin-top:14px"><b>Pergunta central:</b> quais fluxos críticos do PIX têm evidência confiável de que funcionam? A release é amanhã.</div>
+    </section>
+
+    <!-- P1 -->
+    <section class="painel" id="p1">
+      <div class="tit"><small>Pergunta 1</small>Que tipos de testes e análises devem ser executados?</div>
+      <div class="col c2">
+        <div class="box">
+          <div class="rot">Sua resposta: o levantamento</div>
+          <ul class="l">
+            <li><b class="n">1</b>Levantar todas as falhas e os logs</li>
+            <li><b class="n">2</b>Aplicar os tipos de teste necessários</li>
+            <li><b class="n">3</b>Identificar o nível de criticidade de cada falha</li>
+            <li><b class="n">4</b>Definir o tipo de solução e medir o esforço e o tempo para cada problema</li>
+          </ul>
+        </div>
+        <div class="box">
+          <div class="rot">Testes e análises (clique)</div>
+          <div class="chips" id="chips-testes"></div>
+          <div class="detalhe" id="det-testes">Clique em um teste para ver o que ele é e quando usar.</div>
+        </div>
+      </div>
+      <div class="porque" style="margin-top:14px"><b>Por quê:</b> assim testamos as quatro hipóteses (defeito, script, massa de dados e ambiente) com evidência, e os 30 não executados entram como risco desconhecido, não como falha.</div>
+    </section>
+
+    <!-- P2 -->
+    <section class="painel" id="p2">
+      <div class="tit"><small>Pergunta 2</small>Como decidir o que automatizar ou reexecutar?</div>
+      <div class="col c2">
+        <div>
+          <div class="matriz" id="matriz">
+            <div></div><div class="h">Simples</div><div class="h">Complexa</div>
+            <div class="h">Alta<br>criticidade</div>
+            <button class="cel a2" data-i="0" aria-pressed="false"><b>Validar e reexecutar</b><span>Prioridade 1 · esforço médio</span></button>
+            <button class="cel a1" data-i="1" aria-pressed="false"><b>Investigar a fundo</b><span>Prioridade 1 · esforço alto</span></button>
+            <div class="h">Baixa<br>criticidade</div>
+            <button class="cel a3" data-i="2" aria-pressed="false"><b>Automatizar em lote</b><span>Prioridade 3 · esforço baixo</span></button>
+            <button class="cel a4" data-i="3" aria-pressed="false"><b>Backlog pós-release</b><span>Prioridade 4 · esforço alto</span></button>
+          </div>
+        </div>
+        <div class="box">
+          <div class="rot">O que fazer (clique em um quadrante)</div>
+          <div class="detalhe" id="det-matriz" style="margin-top:0;min-height:150px;font-size:15px">Selecione um quadrante para ver a ação.</div>
+          <div class="rot" style="margin-top:14px">Sua resposta</div>
+          <div style="font-size:15px;line-height:1.4">Automatizar o que é de menor criticidade e simples. O de maior criticidade é reexecutado, agora com validação e evidência.</div>
+        </div>
+      </div>
+      <div class="porque" style="margin-top:14px"><b>Por quê:</b> o tempo é curto, então o risco guia a ordem. Reexecutar o crítico sem investigar pode esconder um defeito intermitente.</div>
+    </section>
+
+    <!-- P3 -->
+    <section class="painel" id="p3">
+      <div class="tit"><small>Pergunta 3</small>Como a IA pode apoiar a triagem das falhas?</div>
+      <div class="col c2">
+        <div class="box">
+          <div class="rot">O que a IA faz (clique)</div>
+          <div class="ias" id="ias"></div>
+        </div>
+        <div class="box">
+          <div class="rot">Detalhe</div>
+          <div class="detalhe" id="det-ia" style="margin-top:0;min-height:170px;font-size:15px">Clique em uma tarefa para ver como a IA ajuda e o que o testador confere.</div>
+        </div>
+      </div>
+      <div class="cadeia">
+        <div class="s1"><b>IA sugere</b>agrupa, classifica e estima</div>
+        <div class="s2"><b>Testador valida</b>reproduz e confere a evidência</div>
+        <div class="s3"><b>Equipe decide</b>com base na evidência</div>
+      </div>
+      <div class="alerta" style="margin-top:12px"><b>Nunca</b> a resposta final da IA. Em banco, não usar dados reais de clientes em ferramentas externas.</div>
+    </section>
+
+    <!-- P4 -->
+    <section class="painel" id="p4">
+      <div class="tit"><small>Pergunta 4</small>O resumo da IA pode ser usado como decisão final?</div>
+      <div class="nao"><strong>NÃO</strong><span>O resumo da IA é <b>insumo</b>, não decisão. A decisão final é humana, com evidência. Depois da análise humana, pode ser <b>aprovada ou reajustada</b>.</span></div>
+      <div class="col c2">
+        <div class="box">
+          <div class="rot">Por quê</div>
+          <ul class="l">
+            <li><b class="n">1</b>A IA pode errar com confiança e inventar uma causa plausível</li>
+            <li><b class="n">2</b>Ela não conhece o contexto do negócio nem assume a responsabilidade</li>
+            <li><b class="n">3</b>Sem evidência, a decisão não é auditável. Em banco há impacto financeiro e regulatório</li>
+          </ul>
+        </div>
+        <div class="box">
+          <div class="rot">Como fica o processo</div>
+          <ul class="l">
+            <li><b class="n">1</b>IA gera o resumo</li>
+            <li><b class="n">2</b>Testador revisa com log, trace e reprodução</li>
+            <li><b class="n">3</b>Decisão humana: aprovar ou reajustar</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLUXO -->
+    <section class="painel" id="fluxo">
+      <div class="tit"><small>Fluxo</small>11 etapas: clique em cada uma</div>
+      <div class="pills" id="pills"></div>
+      <div class="flx">
+        <div class="box"><div class="rot" id="fl-tit">O que fazer</div><ul id="fl-fazer"></ul></div>
+        <div class="box"><div class="rot">Testes (nome técnico)</div><div class="chips" id="fl-testes"></div>
+          <div class="rot" style="margin-top:14px">Por quê</div><div style="font-size:15px;line-height:1.4" id="fl-porque"></div></div>
+      </div>
+    </section>
+
+    <!-- GO/NOGO -->
+    <section class="painel" id="go">
+      <div class="tit"><small>Decisão</small>Go / No-Go: marque as evidências</div>
+      <div class="veredito" id="ver"><strong id="ver-t">No-Go</strong><span id="ver-d"></span></div>
+      <div class="progress"><div id="prog"></div></div>
+      <div class="ckgrid" id="ckgrid"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  var stage = document.getElementById("stage");
+  function fit(){
+    var s = Math.min(window.innerWidth/1280, window.innerHeight/720);
+    stage.style.transform = "translate(-50%,-50%) scale(" + s + ")";
+  }
+  window.addEventListener("resize", fit); fit();
+
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function $(id){ return document.getElementById(id); }
+
+  /* navegação */
+  var ordem = ["cenario","p1","p2","p3","p4","fluxo","go"];
+  var menus = Array.prototype.slice.call(document.querySelectorAll(".menu"));
+  var atual = 0;
+  function ir(i){
+    if(i < 0 || i >= ordem.length) return;
+    atual = i;
+    ordem.forEach(function(id,j){ $(id).classList.toggle("on", j === i); });
+    menus.forEach(function(m,j){ m.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+  }
+  menus.forEach(function(m,i){ m.addEventListener("click", function(){ ir(i); }); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "ArrowRight" || e.key === "ArrowDown"){ if(atual < ordem.length-1){ ir(atual+1); e.preventDefault(); } }
+    else if(e.key === "ArrowLeft" || e.key === "ArrowUp"){ if(atual > 0){ ir(atual-1); e.preventDefault(); } }
+    else if(/^[1-7]$/.test(e.key)){ ir(parseInt(e.key,10)-1); }
+  });
+
+  /* helper de seleção única */
+  function selecao(botoes, i){
+    botoes.forEach(function(b,j){ b.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+  }
+
+  /* cenário */
+  var cen = [
+    "<b>180 que passaram:</b> não provam que está tudo certo. Podem esconder falsos positivos, então os fluxos críticos precisam de confirmação.",
+    "<b>90 falhas:</b> o desenvolvimento diz que a solução funciona e suspeita de script, dados ou ambiente. A triagem separa defeito, script, massa de dados e ambiente.",
+    "<b>30 não executados:</b> não são falha, são risco desconhecido. Em geral indicam problema de pipeline, ambiente ou dependência, e precisam de investigação própria."
+  ];
+  var cb = Array.prototype.slice.call(document.querySelectorAll("#cards-cen button"));
+  cb.forEach(function(b,i){ b.addEventListener("click", function(){ selecao(cb,i); $("det-cen").innerHTML = cen[i]; }); });
+
+  /* P1 testes */
+  var testes = [
+    ["Smoke test","Verificação rápida do essencial (login, enviar e receber PIX, saldo) para saber se vale continuar testando."],
+    ["Teste de API","Chama o backend direto, sem a tela. Mostra se o erro está na interface ou no sistema por trás."],
+    ["Teste de contrato","Confere se a resposta da API segue o formato combinado entre os sistemas."],
+    ["Regressão focada","Reroda as áreas que a atualização alterou, para ver se algo que funcionava quebrou."],
+    ["Reteste","Repete o teste que falhou depois de uma correção, para confirmar que foi resolvido."],
+    ["Teste de estabilidade (flaky)","Roda o mesmo teste várias vezes. Se o resultado muda sem mudar o código, o teste é instável."],
+    ["Health check","Confirma que serviços e ambiente estão no ar antes de testar."],
+    ["Teste de idempotência","Reenvia a mesma transação e confirma que o dinheiro não é debitado duas vezes."],
+    ["Validação de massa de dados","Confere se contas, saldos e chaves PIX usados nos testes existem e estão corretos."]
+  ];
+  var ct = $("chips-testes"), chT = [];
+  testes.forEach(function(t,i){
+    var b = document.createElement("button"); b.type="button"; b.className="chip"; b.setAttribute("aria-pressed","false"); b.textContent = t[0];
+    b.addEventListener("click", function(){ selecao(chT,i); $("det-testes").innerHTML = "<b>" + esc(t[0]) + ":</b> " + esc(t[1]); });
+    ct.appendChild(b); chT.push(b);
+  });
+
+  /* P2 matriz */
+  var mat = [
+    "<b>Alta criticidade e simples:</b> validar manualmente o fluxo e reexecutar <b>com evidência</b> (print, log). Rápido de resolver e não pode ficar de fora da release.",
+    "<b>Alta criticidade e complexa:</b> investigar com o desenvolvimento (logs, API, reprodução). É o que mais consome esforço e pode bloquear a release se for defeito.",
+    "<b>Baixa criticidade e simples:</b> corrigir ou automatizar em lote (por exemplo, atualizar seletores e esperas). Ganho rápido e não bloqueia a release.",
+    "<b>Baixa criticidade e complexa:</b> registrar no backlog e tratar depois da release. Não compensa gastar o tempo curto de hoje."
+  ];
+  var cl = Array.prototype.slice.call(document.querySelectorAll("#matriz .cel"));
+  cl.forEach(function(b,i){ b.addEventListener("click", function(){ selecao(cl,i); $("det-matriz").innerHTML = mat[i]; }); });
+
+  /* P3 IA */
+  var ias = [
+    ["Agrupar logs e erros","Reúne falhas parecidas por mensagem, módulo e horário, reduzindo 90 falhas a poucas causas prováveis.","Conferir se o agrupamento faz sentido reproduzindo um caso de cada grupo."],
+    ["Sugerir categoria e criticidade","Propõe se é defeito, script, massa de dados ou ambiente e estima o nível de criticidade.","Validar por amostragem, principalmente os casos críticos."],
+    ["Estimar esforço e tempo","Sugere o tipo de solução e uma estimativa de esforço para cada problema.","Ajustar com a experiência do time e o contexto da release."],
+    ["Rascunhar bug reports","Escreve passos, resultado esperado e resultado obtido a partir dos logs.","Revisar, anexar evidência real e corrigir o que estiver impreciso."]
+  ];
+  var ia = $("ias"), iaB = [];
+  ias.forEach(function(t,i){
+    var b = document.createElement("button"); b.type="button"; b.className="ia"; b.setAttribute("aria-pressed","false"); b.innerHTML = "<span>" + esc(t[0]) + "</span><span>+</span>";
+    b.addEventListener("click", function(){ selecao(iaB,i); $("det-ia").innerHTML = "<b>Como a IA ajuda:</b> " + esc(t[1]) + "<br><br><b>O testador confere:</b> " + esc(t[2]); });
+    ia.appendChild(b); iaB.push(b);
+  });
+
+  /* Fluxo */
+  var passos = [
+    {f:"prep",t:"Entender o cenário",fz:["Ler o changelog e os commits","Comparar com a última execução verde","Definir os fluxos críticos"],ts:["Análise de impacto","Análise de risco","Comparação com baseline"],pq:"Saber o que mudou mostra onde procurar."},
+    {f:"prep",t:"Ambiente e dados",fz:["Ver se os serviços estão no ar","Confirmar o sandbox do PIX","Validar contas e chaves de teste"],ts:["Health check","Teste de conectividade","Validação de massa de dados"],pq:"Ambiente ou dado errado faz o teste falhar sem culpa do app."},
+    {f:"prep",t:"Rodar os 30",fz:["Descobrir por que não rodaram","Corrigir a causa","Executar os 30"],ts:["Sanity test","Execução da suíte","Análise de logs de pipeline"],pq:"Enquanto não rodam, são risco desconhecido."},
+    {f:"inv",t:"Agrupar as 90 falhas",fz:["Agrupar por erro, módulo e horário","Achar causas comuns","Comparar com a execução anterior"],ts:["Análise de logs","Agrupamento por erro","Comparação com baseline"],pq:"Investigar poucas causas é mais rápido que 90 testes."},
+    {f:"inv",t:"Classificar cada falha",fz:["Reproduzir à mão","Chamar a API direto","Classificar: defeito, script, massa ou ambiente"],ts:["Teste exploratório","Teste de API","Teste de contrato"],pq:"A categoria define o dono e a ação."},
+    {f:"inv",t:"Fluxos críticos do PIX",fz:["Validar login, envio, recebimento e saldo","Conferir limites e saldo insuficiente","Reenviar a mesma transação"],ts:["Smoke test","Teste funcional","Teste de idempotência","Teste de resiliência"],pq:"Protege o dinheiro mesmo com a automação instável."},
+    {f:"inv",t:"Reexecutar com controle",fz:["Reexecutar o que parece instável","Rodar várias vezes o mesmo teste","Retestar cada correção"],ts:["Reteste","Teste de estabilidade (flaky)","Regressão focada"],pq:"Separa teste instável de falha real."},
+    {f:"dec",t:"Priorizar por risco",fz:["Cruzar impacto com probabilidade","Crítico primeiro, scripts por último","Estimar esforço e tempo"],ts:["Teste baseado em risco","Matriz de impacto x probabilidade"],pq:"Não dá para olhar tudo antes de amanhã."},
+    {f:"dec",t:"IA como apoio",fz:["Agrupar logs e sugerir causa","Rascunhar bug reports","Testador revisa tudo"],ts:["Triagem assistida por IA","Validação por amostragem"],pq:"A IA acelera, mas não decide."},
+    {f:"dec",t:"Decidir Go/No-Go",fz:["Reunir QA, dev e negócio","Regressão final dos fluxos críticos","Confirmar o rollback"],ts:["Regressão final","Teste de aceitação (UAT)","Verificação de rollback"],pq:"A decisão é compartilhada e auditável."},
+    {f:"dec",t:"Registrar e aprender",fz:["Abrir bugs e acompanhar","Criar regressão automatizada dos defeitos","Estabilizar scripts flaky"],ts:["Teste de regressão automatizado","Smoke test em produção","Monitoramento pós-release"],pq:"Evita que o mesmo problema volte."}
+  ];
+  var pl = $("pills"), pB = [];
+  passos.forEach(function(p,i){
+    var b = document.createElement("button"); b.type="button"; b.className = "pill " + p.f; b.setAttribute("aria-pressed","false");
+    b.innerHTML = "<i>" + (i+1) + "</i>" + esc(p.t);
+    b.addEventListener("click", function(){ abrir(i); });
+    pl.appendChild(b); pB.push(b);
+  });
+  function abrir(i){
+    var p = passos[i]; selecao(pB,i);
+    $("fl-tit").textContent = "Etapa " + (i+1) + ": " + p.t;
+    $("fl-fazer").innerHTML = p.fz.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("");
+    $("fl-testes").innerHTML = p.ts.map(function(x){ return '<span class="chip" style="cursor:default">' + esc(x) + "</span>"; }).join("");
+    $("fl-porque").textContent = p.pq;
+  }
+  abrir(0);
+
+  /* Go / No-Go */
+  var cks = [
+    ["Fluxos críticos do PIX com 100% de sucesso comprovado",true],
+    ["Nenhum defeito crítico ou alto em aberto",true],
+    ["12 falhas classificadas, com evidência de reprodução",false],
+    ["30 não executados rodados, ou risco aceito por escrito",false],
+    ["Flaky separados das falhas reais",false],
+    ["Ambiente equivalente ao de produção e massa validada",false],
+    ["Plano de rollback definido",false],
+    ["Monitoramento pós-release definido",false]
+  ];
+  var estado = cks.map(function(){ return false; });
+  var grid = $("ckgrid"), cB = [];
+  cks.forEach(function(c,i){
+    var b = document.createElement("button"); b.type="button"; b.className="ck"; b.setAttribute("aria-pressed","false");
+    b.innerHTML = '<span class="bx"></span><span>' + esc(c[0]) + "</span>" + (c[1] ? '<span class="crit">CRÍTICO</span>' : "");
+    b.addEventListener("click", function(){
+      estado[i] = !estado[i];
+      b.setAttribute("aria-pressed", estado[i] ? "true" : "false");
+      b.querySelector(".bx").textContent = estado[i] ? "✓" : "";
+      atualizar();
+    });
+    grid.appendChild(b); cB.push(b);
+  });
+  function atualizar(){
+    var total = estado.length, ok = estado.filter(Boolean).length;
+    var criticosOk = true;
+    cks.forEach(function(c,i){ if(c[1] && !estado[i]) criticosOk = false; });
+    var v = $("ver");
+    if(!criticosOk){
+      v.style.background = "#d64545"; $("ver-t").textContent = "No-Go";
+      $("ver-d").textContent = "Falta evidência em item crítico: fluxos críticos ou defeitos críticos/altos em aberto. Não liberar.";
+    } else if(ok === total){
+      v.style.background = "#1f9d55"; $("ver-t").textContent = "Go";
+      $("ver-d").textContent = "Todas as evidências atendidas. A decisão final continua sendo humana, com registro.";
+    } else {
+      v.style.background = "#c9930a"; $("ver-t").textContent = "Go condicional";
+      $("ver-d").textContent = "Críticos ok, mas há itens pendentes. Aceitar o risco por escrito e definir a mitigação.";
+    }
+    $("prog").style.width = (ok/total*100) + "%";
+  }
+  atualizar();
+})();
+</script>
+</body>
+</html>
